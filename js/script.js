@@ -357,6 +357,7 @@ function fold(i, angle) {
 /* tells the sky and the heading which part of the story we're in */
 function phase(name) {
   document.body.classList.toggle('opened', name !== 'envelope');
+  document.body.classList.toggle('gifting', name === 'gift');
   document.dispatchEvent(new CustomEvent('letter:phase', { detail: name }));
 }
 
@@ -549,7 +550,7 @@ function finish() {
   S.writing = false;
   S.nib.style.opacity = 0;
   S.text.querySelectorAll('.w').forEach(w => w.classList.add('done'));
-  replayBtn.hidden = false;
+  Gift.offer(S);          // "Read it again" now appears after the gift
 }
 
 async function play(id) {
@@ -580,6 +581,7 @@ async function play(id) {
 
 function reset() {
   run++;
+  Gift.reset();
   replayBtn.hidden = true;
   hint.style.opacity = '';
   phase('envelope');
@@ -598,6 +600,7 @@ addEventListener('resize', () => {
   timer = setTimeout(() => {
     if (innerWidth === lastW) return;
     lastW = innerWidth;
+    if (Gift.active) return;
     if (S.sheet.style.visibility === 'visible') {
       S.vw = stage.clientWidth; S.vh = innerHeight;
       size(); S.letterL.style.transform = `translate3d(${S.P.x}px,${S.P.y}px,0)`;

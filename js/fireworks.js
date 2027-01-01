@@ -10,7 +10,7 @@ const PICK = [0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 6];
 const pick = () => PICK[Math.floor(Math.random() * PICK.length)];
 const TRAIL = 11, MAX = innerWidth < 700 ? 520 : 800;
 const rand = (a, b) => a + Math.random() * (b - a);
-let W, H, unit, rockets = [], sparks = [], flashes = [], next = .3, last = 0, loud = true;
+let W, H, unit, rockets = [], sparks = [], flashes = [], next = .3, last = 0, loud = true, hushed = false;
 
 function fit() {
   const dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -86,11 +86,12 @@ function frame(now) {
   const dt = Math.min(.033, (now - (last || now)) / 1000); last = now;
   if (!dt) return;
   next -= dt;
-  if (next <= 0) {
+  if (next <= 0 && !hushed) {
     launch();
     if (loud && Math.random() < .22) launch();
     next = loud ? rand(.55, 1.4) : rand(3, 5.5);
   }
+  if (hushed && !rockets.length && !sparks.length && !flashes.length) return;
   g.clearRect(0, 0, W, H);
   g.globalCompositeOperation = 'lighter';
   g.lineCap = g.lineJoin = 'round';
@@ -130,7 +131,8 @@ function frame(now) {
 }
 
 document.addEventListener('letter:phase', e => {
-  loud = e.detail !== 'letter';
+  hushed = e.detail === 'gift';          // quiet sky for the rose
+  loud = e.detail !== 'letter' && !hushed;
   c.classList.toggle('quiet', !loud);
   if (loud) next = Math.min(next, .6);
 });
